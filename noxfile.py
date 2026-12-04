@@ -16,7 +16,7 @@ from tempfile import TemporaryDirectory
 
 import nox
 
-nox.needs_version = ">=2025.2.9"
+nox.needs_version = ">=2026.10.20"
 nox.options.default_venv_backend = "uv|virtualenv"
 
 STREAM_TYPES = ["REST", "GraphQL"]
@@ -41,7 +41,7 @@ extend-ignore = ["TD003"]
 """
 
 
-@nox.session()
+@nox.session(allow_parallel=True)
 @nox.parametrize("stream_type", STREAM_TYPES)
 @nox.parametrize("auth_method", AUTH_METHODS)
 @nox.parametrize("visibility", VISIBILITIES)

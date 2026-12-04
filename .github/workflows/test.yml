@@ -24,19 +24,19 @@ concurrency:
 env:
   FORCE_COLOR: "1"
   # renovate: datasource=pypi depName=copier
-  COPIER_VERSION: 9.18.1
+  COPIER_VERSION: 9.19.1
   # renovate: datasource=pypi depName=nox
-  NOX_VERSION: 2026.8.17
+  NOX_VERSION: 2026.10.20
   # renovate: datasource=pypi depName=prek
-  PREK_VERSION: 0.4.0
+  PREK_VERSION: 0.6.0
   # renovate: datasource=pypi depName=tox
-  TOX_VERSION: 4.54.0
+  TOX_VERSION: 4.67.20
   # renovate: datasource=pypi depName=tox-uv
-  TOX_UV_VERSION: 1.35.2
+  TOX_UV_VERSION: 1.37.11
   # renovate: datasource=pypi depName=uv
-  UV_VERSION: 0.12.8
+  UV_VERSION: 0.13.13
   # renovate: datasource=pypi depName=zizmor
-  ZIZMOR_VERSION: 1.30.0
+  ZIZMOR_VERSION: 1.33.1
 
 permissions: {}
 
@@ -70,7 +70,7 @@ jobs:
         fetch-depth: 0
         persist-credentials: false
 
-    - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         version: ${{ env.UV_VERSION }}
 
