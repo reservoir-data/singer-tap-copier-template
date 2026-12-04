@@ -19,10 +19,9 @@ keywords = [
   "singer.io",
 ]
 license = "Apache-2.0"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 classifiers = [
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: 3.15",
@@ -140,20 +139,20 @@ requires = [
 env_list = [
   "dependencies",
   "typing",
-  { prefix = "3.", start = 12 },
+  { prefix = "3.", start = 13 },
 ]
 [tool.tox.env.dependencies]
 description = "check for unused, missing and transitive dependencies"
 dependency_groups = [ "dev" ]
 commands = [
-  [ "deptry", { replace = "posargs", default = [ "." ], extend = true } ],
+  [ "deptry", { replace = "posargs", default = [ "src" ], extend = true } ],
 ]
 [tool.tox.env.typing]
 description = "type checks"
 dependency_groups = [ "typing" ]
 commands = [
-  [ "mypy", { replace = "posargs", default = [ "[[ tap_package_import_name ]]", "tests" ], extend = true } ],
-  [ "ty", "check", { replace = "posargs", default = [ "[[ tap_package_import_name ]]", "tests" ], extend = true } ],
+  [ "mypy", { replace = "posargs", default = [ "src", "tests" ], extend = true } ],
+  [ "ty", "check", { replace = "posargs", default = [ "src", "tests" ], extend = true } ],
 ]
 [tool.tox.env_run_base]
 runner = "uv-venv-lock-runner"

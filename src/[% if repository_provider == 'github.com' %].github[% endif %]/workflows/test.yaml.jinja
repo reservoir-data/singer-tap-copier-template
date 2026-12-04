@@ -6,7 +6,7 @@
 [%- set passenv = [prefix + '_API_KEY'] -%]
 [%- elif tap_auth_method == "Bearer Token" -%]
 [%- set passenv = [prefix + '_TOKEN'] -%]
-[%- elif tap_auth_method in ("OAuth2", "JWT", "Basic Auth") -%]
+[%- elif tap_auth_method == "Basic Auth" -%]
 [%- set passenv = [prefix + '_USERNAME', prefix + '_PASSWORD'] -%]
 [%- else -%]
 [%- set passenv = [] -%]
@@ -19,112 +19,33 @@ name: Test [[ tap_id ]]
 on:
   push:
     branches: [main]
-    paths:
-    - [[ tap_package_import_name ]]/**
-    - tests/**
-    - pyproject.toml
-    - uv.lock
-    - .github/workflows/test.yml
   pull_request:
-    types: [opened, synchronize, reopened]
-    paths:
-    - [[ tap_package_import_name ]]/**
-    - tests/**
-    - pyproject.toml
-    - uv.lock
-    - .github/workflows/test.yml
-  workflow_dispatch:
+  merge_group:
   schedule:
   # Run weekly on Monday at 12:00 PM UTC
   - cron: "0 12 * * 1"
-
-permissions:
-  contents: read
+  workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FORCE_COLOR: "1"
-  # renovate: datasource=pypi depName=tox
-  TOX_VERSION: 4.56.1
-  # renovate: datasource=pypi depName=tox-uv
-  TOX_UV_VERSION: 1.35.2
-  # renovate: datasource=pypi depName=uv
-  UV_VERSION: "0.11.26"
+permissions: {}
 
 jobs:
-  build-package:
-    name: Build & verify package
-    runs-on: ubuntu-24.04
-    outputs:
-      supported-python-versions: ${{ steps.baipp.outputs.supported_python_classifiers_json_array }}
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: hynek/build-and-inspect-python-package@d44ca7d91762de7a7d5436ddae667c6da6d1c3df # v2.18.0
-        id: baipp
-
-  test:
-    name: Test
-    runs-on: ubuntu-24.04
-    needs: build-package
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ${{ fromJson(needs.build-package.outputs.supported-python-versions) }}
-
-    steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v7.0.0
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.2.0
-      with:
-        python-version: ${{ matrix.python-version }}
-        version: "${{ env.UV_VERSION }}"
-    - name: Run tests
-      env:
-        PYTHON_VERSION: ${{ matrix.python-version }}
-        [%- for env in passenv %]
-        [[ env ]]: ${{ secrets.[[ env ]] }}
-        [%- endfor %]
-      run: >
-        uvx
-        --with tox-uv==${TOX_UV_VERSION}
-        --with tox==${TOX_VERSION}
-        tox -e ${PYTHON_VERSION}
-
-  lint:
-    name: Lint
-    runs-on: ubuntu-24.04
-    steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v7.0.0
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.2.0
-      with:
-        version: "${{ env.UV_VERSION }}"
-    - run: >
-        uv tool install
-        --with tox-uv==${TOX_UV_VERSION}
-        --from tox==${TOX_VERSION}
-        tox
-    - name: Static type checking
-      run: tox -e typing
-    - name: Unused, missing and transitive dependencies
-      run: tox -e dependencies
-
+  ci:
+    # Reusable workflow: change detection, build, test matrix, static analysis and
+    # the `ci / CI required checks` job to require in branch protection.
+    uses: reservoir-data/actions/.github/workflows/test-python.yml@7ec2300c4dab5ee7af9a495c3363151ae9a3bf1e # v0.0.1a4
+    permissions:
+      contents: read # Check out the repository.
+      pull-requests: read # Detect which files a pull request changed.
 [%- if repository_visibility == 'private' %]
-
-  pre-commit:
-    name: pre-commit
-    runs-on: ubuntu-24.04
-    steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v7.0.0
-      with:
-        persist-credentials: false
-    - uses: j178/prek-action@bdca6f102f98e2b4c7029491a53dfd366469e33d # v2.0.5
+    with:
+      pre-commit: true
 [%- endif %]
+    secrets:
+      test-env: |
+[%- for env in passenv %]
+        [[ env ]]=${{ secrets.[[ env ]] }}
+[%- endfor %]
