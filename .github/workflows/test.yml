@@ -85,8 +85,10 @@ jobs:
         nox --version
 
     - name: Install Tox
+      # tox runs its environments with its own interpreter, so it must be a Python
+      # the generated projects support (the runner's system Python is older).
       run: |
-        uv tool install --with tox-uv==${TOX_UV_VERSION} --with tox==${TOX_VERSION} tox
+        uv tool install --python 3.13 --with tox-uv==${TOX_UV_VERSION} --with tox==${TOX_VERSION} tox
         tox --version
 
     - name: Install zizmor
