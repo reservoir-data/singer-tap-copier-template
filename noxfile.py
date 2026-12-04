@@ -29,6 +29,9 @@ AUTH_METHODS = [
     "Custom or N/A",
 ]
 VISIBILITIES = ["private", "public"]
+# Oldest Python the generated projects support. The nox venv may be older (the
+# runner's system Python), so uv must not pick it up for `uv lock` or `uv-lock`.
+GENERATED_PROJECT_PYTHON = "3.13"
 DEPENDENCY_MANAGEMENT_TOOLS = ["Renovate", "Dependabot"]
 RUFF_OVERRIDES = """\
 extend = "./pyproject.toml"
@@ -52,6 +55,7 @@ def lint(
 ) -> None:
     """Lint generated project."""
     ref = session.posargs[0] if session.posargs else "HEAD"
+    session.env["UV_PYTHON"] = GENERATED_PROJECT_PYTHON
 
     with TemporaryDirectory() as tmpdir:
         session.run(
