@@ -1,5 +1,5 @@
 [#- renovate: datasource=pypi depName=singer-sdk #]
-[%- set SINGER_SDK_VERSION = "0.55.0b3" -%]
+[%- set SINGER_SDK_VERSION = "0.55.0b8" -%]
 [%- set prefix = tap_id|replace('-', '_')|upper -%]
 
 [build-system]
@@ -54,17 +54,17 @@ Repository = "https://[[ repository_provider ]]/[[ repository_namespace ]]/[[ re
 
 [dependency-groups]
 dev = [
-  "deptry>=0.25",
+  "deptry>=0.25.1",
   { include-group = "testing" },
   { include-group = "typing" },
 ]
 testing = [
-  "pytest>=9",
+  "pytest>=9.2",
   "singer-sdk[testing]",
 ]
 typing = [
-  "mypy>=2.1",
-  "ty>=0.0.50",
+  "mypy>=2.4",
+  "ty>=1.1",
   { include-group = "testing" },
 ]
 
@@ -83,6 +83,7 @@ select = [
 ]
 ignore = [
   "COM812", # missing-trailing-comma
+  "CPY001", # missing-copyright-notice
   "DJ",     # flake8-django
   "FIX002", # line-contains-todo
   "ISC001", # single-line-implicit-string-concatenation
@@ -133,8 +134,8 @@ testpaths = [ "tests" ]
 
 [tool.tox]
 requires = [
-  "tox>=4.55",
-  "tox-uv>=1.35",
+  "tox>=4.67",
+  "tox-uv>=1.37",
 ]
 env_list = [
   "dependencies",
