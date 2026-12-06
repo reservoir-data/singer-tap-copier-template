@@ -5,16 +5,16 @@ on:
     paths:
     - src/**
     - noxfile.py
-    - .github/workflows/test.yml
-    - copier.yml
+    - .github/workflows/test.yaml
+    - copier.yaml
   push:
     branches:
     - 'main'
     paths:
     - src/**
     - noxfile.py
-    - .github/workflows/test.yml
-    - copier.yml
+    - .github/workflows/test.yaml
+    - copier.yaml
   workflow_dispatch:
 
 concurrency:

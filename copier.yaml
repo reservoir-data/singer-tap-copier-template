@@ -128,5 +128,5 @@ vscode_files:
 # Post-generation tasks
 # ---------------------------------------------------------------------------------------------
 _tasks:
-  - "[% if dependency_management_tool == 'Renovate' and repository_provider == 'github.com' %]rm -f .github/dependabot.yml[% endif %]"
+  - "[% if dependency_management_tool == 'Renovate' and repository_provider == 'github.com' %]rm -f .github/dependabot.yaml[% endif %]"
   - "[% if dependency_management_tool == 'Dependabot' and repository_provider == 'github.com' %]rm -f .github/renovate.json5[% endif %]"
